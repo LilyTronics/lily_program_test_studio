@@ -3,7 +3,6 @@ Test for the process base class.
 """
 
 import os
-import threading
 
 from tests.lib.import_from_processes import import_class
 from tests.lib.test_suite import TestSuite

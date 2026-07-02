@@ -1,5 +1,5 @@
 """
-Task for the test process
+Task for the simulation process
 """
 
 import time
