@@ -15,6 +15,7 @@ import src.models.reports_path as ReportsPath
 from src.models.console_redirect import ConsoleRedirect
 from src.models.logger import Logger
 from src.models.process_registry import ProcessesRegistry
+from src.models.serial_number_result import SerialNumberResult
 
 
 class ProcessRunner:
@@ -109,11 +110,18 @@ class ProcessRunner:
                 batch = [{
                     "serial_number": s,
                     "logger": cls._create_logger(settings, s, timestamp)
-                                if test_logger is None else test_logger
+                                if test_logger is None else test_logger,
+                    "result": SerialNumberResult(s, settings["work_order"], timestamp, process.name)
                     }
                     for s in serials
                 ]
                 process.run(batch, cls._stop_event)
+                # Export results
+                for serial in batch:
+                    base_filename = ReportsPath.create_serial_number_path(
+                        settings["output_folder"], serial["serial_number"], timestamp
+                    )
+                    serial["result"].export(f"{base_filename}.json")
                 if cls._stop_event.is_set():
                     proc_logger.info("Process is aborted")
                     break
