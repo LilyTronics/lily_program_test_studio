@@ -60,12 +60,12 @@ class ProcessBase(ABC):
     # Private #
     ###########
 
-    def _run_tasks(self, serial, stop_event):
-        logger = serial["logger"]
+    def _run_tasks(self, item, stop_event):
+        logger = item["logger"]
         logger.info(f"Run process: {self.name}")
-        logger.info(f"Run tasks for: {serial["serial_number"]}")
+        logger.info(f"Run tasks for: {item["serial_number"]}")
         for task in self.tasks:
-            task.run(serial["serial_number"], logger)
+            task.run(item["serial_number"], logger)
             if stop_event.is_set():
                 break
         if stop_event.is_set():
@@ -82,10 +82,10 @@ class ProcessBase(ABC):
         return self.__class__.__name__
 
     @final
-    def run(self, serial_numbers, stop_event):
+    def run(self, batch, stop_event):
         threads = []
-        for serial in serial_numbers:
-            t = threading.Thread(target=self._run_tasks, args=(serial, stop_event), daemon=True)
+        for item in batch:
+            t = threading.Thread(target=self._run_tasks, args=(item, stop_event), daemon=True)
             t.start()
             threads.append(t)
 
