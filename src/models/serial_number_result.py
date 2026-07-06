@@ -12,8 +12,51 @@ class SerialNumberResult:
             "serial_number": serial_number,
             "work_order": work_order,
             "timestamp": timestamp,
-            "process_name": process_name
+            "process_name": process_name,
+            "end_result": {
+                "status": "not run",
+                "duration": "00:00:00",
+                "total_tasks": 0,
+                "tasks_pass": 0,
+                "tasks_fail": 0,
+                "tasks_not_run": 0,
+                "pass_percentage": 0,
+            },
+            "tasks": [],
+            "measurements": []
         }
+
+        self._task_data = {
+            "name": "",
+            "duration": "00:00:00",
+            "status": "not run",
+            "message": "task not run",
+            "measurements": []
+        }
+
+        self._measurement_data = {
+            "param_name": "",
+            "limit_min": 0,
+            "limit_max": 0,
+            "actual_value": 0,
+            "result": "fail"
+        }
+
+    ###########
+    # Private #
+    ###########
+
+    def _add_measurement(self, index, param_name, limit_min, limit_max, actual_value, result):
+        measurement = self._measurement_data.copy()
+        measurement["param_name"] = param_name
+        measurement["limit_min"] = limit_min
+        measurement["limit_max"] = limit_max
+        measurement["actual_value"] = actual_value
+        measurement["result"] = result
+        if index is None:
+            self._data["measurements"].append(measurement)
+        elif 0 <= index < len(self._data["tasks"]):
+            self._data["tasks"][index]["measurements"].append(measurement)
 
     ##########
     # Public #
@@ -22,6 +65,41 @@ class SerialNumberResult:
     def export(self, filename):
         with open(filename, "w", encoding="utf-8") as fp:
             json.dump(self._data, fp, indent=2)
+
+    def init_end_result(self, total_tasks):
+        self._data["end_result"]["status"] = "in progress"
+        self._data["end_result"]["total_tasks"] = total_tasks
+        self._data["end_result"]["tasks_not_run"] = total_tasks
+
+    def update_end_result(self, status, duration, tasks_pass, tasks_fail, tasks_not_run):
+        self._data["end_result"]["status"] = status
+        self._data["end_result"]["duration"] = duration
+        self._data["end_result"]["tasks_pass"] = tasks_pass
+        self._data["end_result"]["tasks_fail"] = tasks_fail
+        self._data["end_result"]["tasks_not_run"] = tasks_not_run
+        self._data["end_result"]["pass_percentage"] = (
+            100 * tasks_pass / self._data["end_result"]["total_tasks"]
+        )
+
+    def add_general_measurement(self, param_name, limit_min, limit_max, actual_value, result):
+        self._add_measurement(None, param_name, limit_min, limit_max, actual_value, result)
+
+    def add_task_result(self, name):
+        task = self._task_data.copy()
+        task["name"] = name
+        task["status"] = "in progress"
+        task["message"] = ""
+        self._data["tasks"].append(task)
+        return len(self._data["tasks"]) - 1
+
+    def update_task_result(self, index, status, duration, message):
+        if 0 <= index < len(self._data["tasks"]):
+            self._data["tasks"][index]["status"] = status
+            self._data["tasks"][index]["duration"] = duration
+            self._data["tasks"][index]["message"] = message
+
+    def add_task_measurement(self, index, param_name, limit_min, limit_max, actual_value, result):
+        self._add_measurement(index, param_name, limit_min, limit_max, actual_value, result)
 
 
 if __name__ == "__main__":

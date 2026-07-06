@@ -8,10 +8,12 @@ disable = broad-exception-caught,
           missing-function-docstring,
           multiple-statements,
           too-few-public-methods,
+          too-many-arguments,
           too-many-branches,
           too-many-instance-attributes,
           too-many-locals,
-          too-many-nested-blocks
+          too-many-nested-blocks,
+          too-many-positional-arguments,
 
 [TYPECHECK]
 ignored-modules = wx,
