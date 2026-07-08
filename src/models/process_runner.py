@@ -98,6 +98,7 @@ class ProcessRunner:
             process = ProcessesRegistry.get_process(settings["process"])(settings["work_order"])
             proc_logger.info(f"Run process: {process.name}")
             proc_logger.info(f"Total serial numbers: {len(settings["serial_numbers"])}")
+            proc_logger.debug(f"Output folder: {settings["output_folder"]}")
             # Call run for a batch of serial numbers depending on process
             for i in range(0, len(settings["serial_numbers"]), process.n_serials_parallel):
                 serials = settings["serial_numbers"][i:i + process.n_serials_parallel]
