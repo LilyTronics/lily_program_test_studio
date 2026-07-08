@@ -73,7 +73,8 @@ class ProcessRunner:
     @classmethod
     def _create_logger(cls, settings, serial_number=None, timestamp=None):
         logger = Logger()
-        ConsoleRedirect.add_logger(logger)
+        if settings.get("add_std_out_handler", False):
+            logger.add_handler(ConsoleRedirect.org_stdout)
         if settings.get("view_log_handler", None) is not None:
             logger.add_handler(settings["view_log_handler"])
         if serial_number is not None and timestamp is not None:
@@ -81,12 +82,14 @@ class ProcessRunner:
                 settings["output_folder"], serial_number, timestamp
             )
             logger.add_handler(open(f"{base_filename}.log", "w", encoding="utf-8"))
+        ConsoleRedirect.add_logger(logger)
         return logger
 
     @classmethod
     def _process_thread(cls, settings):
         test_logger = settings.get("test_logger", None)
         proc_logger = test_logger
+        cls._start_time = int(time.time())
         try:
             if proc_logger is None:
                 proc_logger = cls._create_logger(settings)
@@ -94,7 +97,6 @@ class ProcessRunner:
                     settings["output_folder"], settings["work_order"], cls._start_time
                 )
                 proc_logger.add_handler(open(f"{base_filename}.log", "w", encoding="utf-8"))
-            cls._start_time = int(time.time())
             process = ProcessesRegistry.get_process(settings["process"])(settings["work_order"])
             proc_logger.info(f"Run process: {process.name}")
             proc_logger.info(f"Total serial numbers: {len(settings["serial_numbers"])}")
