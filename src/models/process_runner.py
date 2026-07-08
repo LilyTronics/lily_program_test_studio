@@ -73,7 +73,7 @@ class ProcessRunner:
     @classmethod
     def _create_logger(cls, settings, serial_number=None, timestamp=None):
         logger = Logger()
-        if settings.get("add_std_out_handler", False):
+        if settings.get("add_stdout_handler", False):
             logger.add_handler(ConsoleRedirect.org_stdout)
         if settings.get("view_log_handler", None) is not None:
             logger.add_handler(settings["view_log_handler"])
