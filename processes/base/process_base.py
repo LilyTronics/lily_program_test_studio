@@ -2,6 +2,7 @@
 Base class for a process.
 """
 
+import math
 import threading
 import time
 
@@ -13,6 +14,7 @@ from processes.base.task_base import TaskBase
 
 class ProcessBase(ABC):
 
+    # Properties to set in the derived class
     name = ""
     n_serials_parallel = 1
     tasks = []
@@ -60,18 +62,53 @@ class ProcessBase(ABC):
     # Private #
     ###########
 
+    def _get_duration(self, duration):
+        d, h = divmod(duration, 86400)
+        m, s = divmod(h, 60)
+        h, m = divmod(m, 60)
+        return f"{(d * 24 + h):02}:{m:02}:{s:02}"
+
     def _run_tasks(self, item, stop_event):
         logger = item["logger"]
         logger.info(f"Run process: {self.name}")
         logger.info(f"Run tasks for: {item["serial_number"]}")
+        process_duration = 0
+        n_tasks_pass = 0
+        n_tasks_fail = 0
+        n_tasks_not_run = len(self.tasks)
+        item["result"].init_end_result(n_tasks_not_run)
         for task in self.tasks:
-            task.run(item["serial_number"], logger)
+            index = item["result"].add_task_result(task.name)
+            task_start = time.time()
+            status = "not run"
+            message = ""
+            try:
+                task.run(item["serial_number"], logger)
+                logger.error(f"Task passed")
+                status = "passed"
+                n_tasks_pass += 1
+            except Exception as e:
+                status = "failed"
+                message = str(e)
+                n_tasks_fail += 1
+                logger.error(f"Task failed: {message}")
+            task_duration = math.ceil(time.time() - task_start)
+            process_duration += task_duration
+            item["result"].update_task_result(
+                index, status, self._get_duration(task_duration), message
+            )
+            n_tasks_not_run -= 1
+            item["result"].update_end_result(
+                "in progress", self._get_duration(process_duration), n_tasks_pass,
+                n_tasks_fail, n_tasks_not_run
+            )
             if stop_event.is_set():
                 break
-        if stop_event.is_set():
-            logger.info("Process aborted")
-        else:
-            logger.info("Process finished")
+        end_result = "passed" if n_tasks_pass == len(self.tasks) else "failed"
+        item["result"].update_end_result(
+                end_result, self._get_duration(process_duration), n_tasks_pass,
+                n_tasks_fail, n_tasks_not_run
+            )
 
     ##########
     # Public #
