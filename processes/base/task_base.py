@@ -4,6 +4,7 @@ Base class for a task of a process.
 
 from abc import ABC
 from abc import abstractmethod
+from typing import final
 
 
 class TaskBase(ABC):
@@ -25,6 +26,15 @@ class TaskBase(ABC):
     @abstractmethod
     def run(self, serial_number, logger):
         pass
+
+    ##########
+    # Public #
+    ##########
+
+    @final
+    def fail_if(expression, message):
+        if not expression:
+            raise Exception(message)
 
 
 if __name__ == "__main__":
