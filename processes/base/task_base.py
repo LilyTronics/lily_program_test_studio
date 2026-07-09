@@ -33,7 +33,7 @@ class TaskBase(ABC):
 
     @final
     def fail_if(expression, message):
-        if not expression:
+        if expression:
             raise Exception(message)
 
 
