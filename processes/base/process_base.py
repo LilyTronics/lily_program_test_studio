@@ -84,7 +84,7 @@ class ProcessBase(ABC):
             message = ""
             try:
                 task.run(item["serial_number"], logger)
-                logger.error(f"Task passed")
+                logger.info(f"Task passed")
                 status = "passed"
                 n_tasks_pass += 1
             except Exception as e:
