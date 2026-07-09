@@ -32,7 +32,7 @@ class TaskBase(ABC):
     ##########
 
     @final
-    def fail_if(expression, message):
+    def fail_if(self, expression, message):
         if expression:
             raise Exception(message)
 
