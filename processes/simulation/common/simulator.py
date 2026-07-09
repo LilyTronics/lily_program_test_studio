@@ -1,8 +1,9 @@
 """
-Generate random results.
+Various simulator functions.
 """
 
 import random
+import time
 
 
 def random_bool(true_ratio=0.9):
@@ -21,11 +22,17 @@ def random_float(min_value, max_value, in_range_ratio=0.9, outside_factor=0.1):
     return random.uniform(max_value, max_value + diff)
 
 
+def random_delay(min_delay, max_delay):
+    time.sleep(random.uniform(min_delay, max_delay))
+
+
 if __name__ == "__main__":
 
     print("Bool:")
     for _ in range(10):
         print(random_bool())
+        random_delay(0.1, 0.5)
     print("\nFloat:")
     for _ in range(10):
         print(random_float(-1, 1))
+        random_delay(0.1, 0.5)
