@@ -75,6 +75,7 @@ class ProcessBase(ABC):
         process_duration = 0
         n_tasks_pass = 0
         n_tasks_fail = 0
+        abort = False
         n_tasks_not_run = len(self.tasks)
         item["result"].init_end_result(n_tasks_not_run)
         for task in self.tasks:
@@ -92,6 +93,7 @@ class ProcessBase(ABC):
                 message = str(e)
                 n_tasks_fail += 1
                 logger.error(f"Task failed: {message}")
+                abort = task.abort_process_on_fail
             task_duration = math.ceil(time.time() - task_start)
             process_duration += task_duration
             item["result"].update_task_result(
@@ -102,7 +104,7 @@ class ProcessBase(ABC):
                 "in progress", self._get_duration(process_duration), n_tasks_pass,
                 n_tasks_fail, n_tasks_not_run
             )
-            if stop_event.is_set():
+            if stop_event.is_set() or abort:
                 break
         end_result = "passed" if n_tasks_pass == len(self.tasks) else "failed"
         item["result"].update_end_result(

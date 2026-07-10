@@ -11,6 +11,8 @@ from processes.base.task_base import TaskBase
 class TaskSimulateProgramming(TaskBase):
 
     name = "Simulate programming"
+    # If programming fails, no need to run the other tasks
+    abort_process_on_fail = True
 
     def run(self, serial_number, logger):
         logger.info(f"Run: {self.name} for {serial_number}")

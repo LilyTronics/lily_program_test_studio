@@ -43,6 +43,10 @@ class TaskBaseTest(TestSuite):
                 {"name": 123},
                 "(Task) Task name is not a string in task TaskTest"
             ),
+            (
+                {"name": "Test task", "abort_process_on_fail": 1234},
+                "(Task) Abort process on fail is not a bool in task TaskTest"
+            ),
         ]
         for params in test_params:
             try:

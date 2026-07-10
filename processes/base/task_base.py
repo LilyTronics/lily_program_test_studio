@@ -10,6 +10,7 @@ from typing import final
 class TaskBase(ABC):
 
     name = ""
+    abort_process_on_fail = False
 
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
@@ -21,6 +22,11 @@ class TaskBase(ABC):
         if not isinstance(cls.name, str):
             raise ValueError(
                 f"(Task) Task name is not a string in task {cls.__name__}"
+            )
+        # Abort process on fail
+        if not isinstance(cls.abort_process_on_fail, bool):
+            raise ValueError(
+                f"(Task) Abort process on fail is not a bool in task {cls.__name__}"
             )
 
     @abstractmethod
