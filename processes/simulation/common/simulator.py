@@ -6,11 +6,14 @@ import random
 import time
 
 
-def random_bool(true_ratio=0.9):
+_DEFAULT_RATIO = 0.95
+
+
+def random_bool(true_ratio=_DEFAULT_RATIO):
     return random.random() < true_ratio
 
 
-def random_float(min_value, max_value, in_range_ratio=0.9, outside_factor=0.1):
+def random_float(min_value, max_value, in_range_ratio=_DEFAULT_RATIO, outside_factor=0.1):
     if random.random() < in_range_ratio:
         return random.uniform(min_value, max_value)
 
