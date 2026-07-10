@@ -2,7 +2,6 @@
 Task for the simulation process
 """
 
-
 import processes.simulation.common.simulator as Simulator
 
 from processes.base.task_base import TaskBase
