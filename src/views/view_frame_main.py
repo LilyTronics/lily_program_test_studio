@@ -67,7 +67,7 @@ class ViewFrameMain(wx.Frame):
         grid.Add(self._lst_serials, (3, 2), (4, 3), wx.EXPAND)
 
         grid.AddGrowableCol(2)
-        grid.AddGrowableRow(3)
+        grid.AddGrowableRow(5)
 
         return grid
 
