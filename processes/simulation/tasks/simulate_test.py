@@ -11,9 +11,9 @@ class TaskSimulateTest(TaskBase):
 
     name = "Simulate test"
 
-    def run(self, serial_number, logger):
+    def run(self, item_data, task_index):
         n_errors = 0
-        logger.info(f"Run: {self.name} for {serial_number}")
+        logger = item_data["logger"]
         logger.debug("Connect to device")
         Simulator.random_delay(1, 1.5)
         logger.debug("Test digital inputs")
