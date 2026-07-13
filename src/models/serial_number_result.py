@@ -4,6 +4,8 @@ Results for a serial number.
 
 import json
 
+from src.models.time_converter import TimeConverter
+
 
 class SerialNumberResult:
 
@@ -11,7 +13,7 @@ class SerialNumberResult:
         self._data = {
             "serial_number": serial_number,
             "work_order": work_order,
-            "timestamp": timestamp,
+            "timestamp": TimeConverter.get_time_string(timestamp),
             "process_name": process_name,
             "end_result": {
                 "status": "not run",
@@ -20,7 +22,7 @@ class SerialNumberResult:
                 "tasks_pass": 0,
                 "tasks_fail": 0,
                 "tasks_not_run": 0,
-                "pass_percentage": 0,
+                "pass_percentage": 0
             },
             "tasks": [],
             "measurements": []
