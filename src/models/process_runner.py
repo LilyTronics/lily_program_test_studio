@@ -118,7 +118,7 @@ class ProcessRunner:
                     }
                     for s in serials
                 ]
-                process.run(batch, cls._stop_event)
+                process.run(batch, cls._stop_event, settings.get("log_traceback", False))
                 # Export results
                 for serial in batch:
                     base_filename = ReportsPath.create_serial_number_path(

@@ -14,7 +14,8 @@ options = {
     "process": "Process simulate sequential",
     "serial_numbers": ["SNR001"],
     "output_folder": "temp\\reports",
-    "add_stdout_handler": True
+    "add_stdout_handler": True,
+    "log_traceback": False
 }
 
 shutil.rmtree(options["output_folder"])
