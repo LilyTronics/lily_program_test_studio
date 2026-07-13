@@ -30,7 +30,7 @@ class TaskBase(ABC):
             )
 
     @abstractmethod
-    def run(self, serial_number, logger):
+    def run(self, item_data, task_index):
         pass
 
     ##########
