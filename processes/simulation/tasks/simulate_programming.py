@@ -13,8 +13,9 @@ class TaskSimulateProgramming(TaskBase):
     # If programming fails, no need to run the other tasks
     abort_process_on_fail = True
 
-    def run(self, serial_number, logger):
-        logger.info(f"Run: {self.name} for {serial_number}")
+    def run(self, item_data, task_index):
+        logger = item_data["logger"]
+        results = item_data["result"]
         logger.debug("Connect to device")
         Simulator.random_delay(1, 1.5)
         self.fail_if(not Simulator.random_bool(), "Could not connect to the device")
@@ -28,7 +29,14 @@ class TaskSimulateProgramming(TaskBase):
         Simulator.random_delay(1, 1.5)
         self.fail_if(not Simulator.random_bool(), "Could not connect to the device")
         logger.debug("Check if new firmware is running")
-        self.fail_if(not Simulator.random_bool(), "Wrong firmware is detected")
+        if Simulator.random_bool():
+            version = "1.0.0"
+            result = "passed"
+        else:
+            version = "0.9.3"
+            result = "failed"
+        results.add_general_measurement("Firmware version", None, None, version, result)
+        self.fail_if(result == "failed", "Wrong firmware is detected")
 
 
 if __name__ == "__main__":
