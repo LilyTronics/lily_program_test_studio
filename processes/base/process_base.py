@@ -5,6 +5,7 @@ Base class for a process.
 import math
 import threading
 import time
+import traceback
 
 from abc import ABC
 from typing import final
@@ -68,7 +69,7 @@ class ProcessBase(ABC):
         h, m = divmod(m, 60)
         return f"{(d * 24 + h):02}:{m:02}:{s:02}"
 
-    def _run_tasks(self, item, stop_event):
+    def _run_tasks(self, item, stop_event, log_traceback):
         logger = item["logger"]
         logger.info(f"Run process: {self.name}")
         logger.info(f"Run tasks for: {item["serial_number"]}")
@@ -84,7 +85,7 @@ class ProcessBase(ABC):
             status = "not run"
             message = ""
             try:
-                task.run(item["serial_number"], logger)
+                task.run(item, index)
                 logger.info("Task passed")
                 status = "passed"
                 n_tasks_pass += 1
@@ -93,6 +94,9 @@ class ProcessBase(ABC):
                 message = str(e)
                 n_tasks_fail += 1
                 logger.error(f"Task failed: {message}")
+                if log_traceback:
+                    logger.error(traceback.format_exc().strip())
+
                 abort = task.abort_process_on_fail
             task_duration = math.ceil(time.time() - task_start)
             process_duration += task_duration
@@ -121,10 +125,12 @@ class ProcessBase(ABC):
         return self.__class__.__name__
 
     @final
-    def run(self, batch, stop_event):
+    def run(self, batch, stop_event, log_traceback=False):
         threads = []
         for item in batch:
-            t = threading.Thread(target=self._run_tasks, args=(item, stop_event), daemon=True)
+            t = threading.Thread(
+                target=self._run_tasks, args=(item, stop_event, log_traceback), daemon=True
+            )
             t.start()
             threads.append(t)
 
