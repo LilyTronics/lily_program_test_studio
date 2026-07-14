@@ -18,7 +18,7 @@ options = {
     "log_traceback": False
 }
 
-shutil.rmtree(options["output_folder"])
+shutil.rmtree(options["output_folder"], ignore_errors=True)
 time.sleep(1)
 ProcessesRegistry.load()
 ProcessRunner.run_process(options)
