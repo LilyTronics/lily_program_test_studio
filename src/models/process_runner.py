@@ -16,6 +16,7 @@ from src.models.console_redirect import ConsoleRedirect
 from src.models.logger import Logger
 from src.models.process_registry import ProcessesRegistry
 from src.models.serial_number_result import SerialNumberResult
+from src.models.work_order_result import WorkOrderResult
 
 
 class ProcessRunner:
@@ -87,17 +88,25 @@ class ProcessRunner:
 
     @classmethod
     def _process_thread(cls, settings):
-        test_logger = settings.get("test_logger", None)
-        proc_logger = test_logger
         cls._start_time = int(time.time())
+        test_logger = settings.get("test_logger", None)
         try:
-            if proc_logger is None:
-                proc_logger = cls._create_logger(settings)
-                base_filename = ReportsPath.create_work_order_path(
-                    settings["output_folder"], settings["work_order"], cls._start_time
-                )
-                proc_logger.add_handler(open(f"{base_filename}.log", "w", encoding="utf-8"))
+            proc_logger = cls._create_logger(settings) if test_logger is None else test_logger
+        except Exception as e:
+            print(f"ERROR: could not initialize the logger: {e}")
+            return
+
+        try:
+            wo_base_filename = ReportsPath.create_work_order_path(
+                settings["output_folder"], settings["work_order"], cls._start_time
+            )
+            if proc_logger is not test_logger:
+                proc_logger.add_handler(open(f"{wo_base_filename}.log", "w", encoding="utf-8"))
             process = ProcessesRegistry.get_process(settings["process"])(settings["work_order"])
+            work_order_result = WorkOrderResult(
+                settings["work_order"], cls._start_time, process.name,
+                len(settings["serial_numbers"])
+            )
             proc_logger.info(f"Run process: {process.name}")
             proc_logger.info(f"Total serial numbers: {len(settings["serial_numbers"])}")
             proc_logger.debug(f"Output folder: {settings["output_folder"]}")
@@ -110,6 +119,7 @@ class ProcessRunner:
                         break
                 proc_logger.debug(f"Run tasks for: {", ".join(serials)}")
                 timestamp = int(time.time())
+
                 batch = [{
                     "serial_number": s,
                     "logger": cls._create_logger(settings, s, timestamp)
@@ -121,20 +131,17 @@ class ProcessRunner:
                 process.run(batch, cls._stop_event, settings.get("log_traceback", False))
                 # Export results
                 for serial in batch:
-                    base_filename = ReportsPath.create_serial_number_path(
+                    sn_base_filename = ReportsPath.create_serial_number_path(
                         settings["output_folder"], serial["serial_number"], timestamp
                     )
-                    serial["result"].export(f"{base_filename}.json")
+                    serial["result"].export(f"{sn_base_filename}.json")
                 if cls._stop_event.is_set():
                     proc_logger.info("Process is aborted")
                     break
             proc_logger.info("Process finished")
         except Exception:
-            message = f"Exception when running process:\n{traceback.format_exc().strip()}"
-            if proc_logger is not None:
-                proc_logger.error(message)
-            else:
-                print(message)
+            proc_logger.error(f"Exception when running process:\n{traceback.format_exc().strip()}")
+        work_order_result.export(f"{wo_base_filename}.json")
 
     ##########
     # Public #
