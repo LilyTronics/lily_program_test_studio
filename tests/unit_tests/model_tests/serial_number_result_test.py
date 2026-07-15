@@ -7,6 +7,7 @@ import os
 import time
 
 from src.models.serial_number_result import SerialNumberResult
+from src.models.time_converter import TimeConverter
 from tests.lib.test_suite import TestSuite
 
 
@@ -28,7 +29,7 @@ class SerialNumberResultTest(TestSuite):
         general_data = {
             "serial_number": "SNR001",
             "work_order": "WO-0001",
-            "timestamp": timestamp,
+            "timestamp": TimeConverter.get_time_string(timestamp),
             "process_name": "unit test"
         }
 
