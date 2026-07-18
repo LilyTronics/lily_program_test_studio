@@ -63,12 +63,6 @@ class ProcessBase(ABC):
     # Private #
     ###########
 
-    def _get_duration(self, duration):
-        d, h = divmod(duration, 86400)
-        m, s = divmod(h, 60)
-        h, m = divmod(m, 60)
-        return f"{(d * 24 + h):02}:{m:02}:{s:02}"
-
     def _run_tasks(self, item, stop_event, log_traceback):
         logger = item["logger"]
         logger.info(f"Run process: {self.name}")
@@ -100,20 +94,16 @@ class ProcessBase(ABC):
                 abort = task.abort_process_on_fail
             task_duration = math.ceil(time.time() - task_start)
             process_duration += task_duration
-            item["result"].update_task_result(
-                index, status, self._get_duration(task_duration), message
-            )
+            item["result"].update_task_result(index, status, task_duration, message)
             n_tasks_not_run -= 1
             item["result"].update_end_result(
-                "in progress", self._get_duration(process_duration), n_tasks_pass,
-                n_tasks_fail, n_tasks_not_run
+                "in progress", process_duration, n_tasks_pass, n_tasks_fail, n_tasks_not_run
             )
             if stop_event.is_set() or abort:
                 break
         end_result = "passed" if n_tasks_pass == len(self.tasks) else "failed"
         item["result"].update_end_result(
-                end_result, self._get_duration(process_duration), n_tasks_pass,
-                n_tasks_fail, n_tasks_not_run
+                end_result, process_duration, n_tasks_pass, n_tasks_fail, n_tasks_not_run
             )
 
     ##########
