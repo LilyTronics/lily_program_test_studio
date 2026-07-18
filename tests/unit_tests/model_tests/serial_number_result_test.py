@@ -88,14 +88,15 @@ class SerialNumberResultTest(TestSuite):
                          f"Invalid JSON data, expected {value}")
 
         self.log.debug("Update end result")
+        duration = 210
         end_result["status"] = "fail"
-        end_result["duration"] = "00:02:30"
+        end_result["duration"] = TimeConverter.create_duration_time_string(duration)
         end_result["tasks_pass"] = 3
         end_result["tasks_fail"] = 1
         end_result["tasks_not_run"] = 1
         end_result["pass_percentage"] = 100 * 3 / 5
         self._serial_result.update_end_result(
-            end_result["status"], end_result["duration"], end_result["tasks_pass"],
+            end_result["status"], duration, end_result["tasks_pass"],
             end_result["tasks_fail"], end_result["tasks_not_run"]
         )
         json_data = self._export_and_read_back()
@@ -142,11 +143,12 @@ class SerialNumberResultTest(TestSuite):
                          f"Invalid JSON data, expected {value}")
 
         self.log.debug("Update task result")
+        duration = 90
         task_result["status"] = "fail"
-        task_result["duration"] = "00:01:34"
+        task_result["duration"] = TimeConverter.create_duration_time_string(duration)
         task_result["message"] = "Uploading frimware failed"
         self._serial_result.update_task_result(
-            index, task_result["status"], task_result["duration"], task_result["message"]
+            index, task_result["status"], duration, task_result["message"]
         )
         json_data = self._export_and_read_back()
         for key, value in task_result.items():

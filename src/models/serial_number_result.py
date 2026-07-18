@@ -10,10 +10,11 @@ from src.models.time_converter import TimeConverter
 class SerialNumberResult:
 
     def __init__(self, serial_number, work_order, timestamp, process_name):
+        timestamp = TimeConverter.get_time_string(timestamp)
         self._data = {
             "serial_number": serial_number,
             "work_order": work_order,
-            "timestamp": TimeConverter.get_time_string(timestamp),
+            "timestamp": timestamp,
             "process_name": process_name,
             "end_result": {
                 "status": "not run",
@@ -74,6 +75,7 @@ class SerialNumberResult:
         self._data["end_result"]["tasks_not_run"] = total_tasks
 
     def update_end_result(self, status, duration, tasks_pass, tasks_fail, tasks_not_run):
+        duration = TimeConverter.create_duration_time_string(duration)
         self._data["end_result"]["status"] = status
         self._data["end_result"]["duration"] = duration
         self._data["end_result"]["tasks_pass"] = tasks_pass
@@ -96,6 +98,7 @@ class SerialNumberResult:
 
     def update_task_result(self, index, status, duration, message):
         if 0 <= index < len(self._data["tasks"]):
+            duration = TimeConverter.create_duration_time_string(duration)
             self._data["tasks"][index]["status"] = status
             self._data["tasks"][index]["duration"] = duration
             self._data["tasks"][index]["message"] = message
