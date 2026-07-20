@@ -31,6 +31,27 @@ class WorkOrderResult:
             "status": ""
         }
 
+    ###########
+    # Private #
+    ###########
+
+    def _update_end_result(self):
+        self._data["end_result"]["serial_numbers_passed"] = len(
+            [r for r in self._data["serial_results"] if r["status"] == "passed"]
+        )
+        self._data["end_result"]["serial_numbers_failed"] = len(
+            [r for r in self._data["serial_results"] if r["status"] == "failed"]
+        )
+        self._data["end_result"]["serial_numbers_not_run"] = (
+            self._data["end_result"]["total_serial_numbers"] -
+            self._data["end_result"]["serial_numbers_passed"] -
+            self._data["end_result"]["serial_numbers_failed"]
+        )
+        self._data["end_result"]["passed_percentage"] = (
+            100 * self._data["end_result"]["serial_numbers_passed"] /
+            self._data["end_result"]["total_serial_numbers"]
+        )
+
     ##########
     # Public #
     ##########
@@ -39,8 +60,11 @@ class WorkOrderResult:
         with open(filename, "w", encoding="utf-8") as fp:
             json.dump(self._data, fp, indent=2)
 
-    def update_end_result(self, status, duration):
-        self._data["end_result"]["status"] = status
+    def update_end_result(self, duration):
+        self._data["end_result"]["status"] = (
+            "passed" if self._data["end_result"]["serial_numbers_passed"] ==
+            self._data["end_result"]["total_serial_numbers"] else "failed"
+        )
         self._data["end_result"]["duration"] = TimeConverter.create_duration_time_string(duration)
 
     def add_serial_number_result(self, serial_number):
@@ -53,6 +77,7 @@ class WorkOrderResult:
         matches = [r for r in self._data["serial_results"] if r["serial_number"] == serial_number]
         if len(matches) == 1:
             matches[0]["status"] = status
+        self._update_end_result()
 
 
 if __name__ == "__main__":
