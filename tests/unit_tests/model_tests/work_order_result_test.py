@@ -40,7 +40,7 @@ class WorkOrderResultTest(TestSuite):
             "serial_numbers_not_run": 5,
             "passed_percentage": 0,
             "status": "in progress",
-            "duration": ""
+            "duration": "00:00:00"
         }
 
         self.log.debug("Initialize results")
@@ -63,6 +63,48 @@ class WorkOrderResultTest(TestSuite):
 
         self.log.debug(f"Serial results: {json_data["serial_results"]}")
         self.fail_if(json_data["serial_results"] != [], "Serial results must be an empty list")
+
+    def test_serial_number_result(self):
+        self.log.debug("Add serial number result")
+        self._work_order_result.add_serial_number_result("SNR001")
+        json_data = self._export_and_read_back()
+        results = json_data["serial_results"]
+        self.fail_if(len(results) != 1, "Serial number not added")
+        self.fail_if(results[0]["serial_number"] != "SNR001", "Wrong serial number in result")
+        self.fail_if(results[0]["status"] != "in progress", "Wrong status in result")
+
+        self.log.debug("Update serial number result")
+        self._work_order_result.update_serial_number_result("SNR001", "passed")
+        json_data = self._export_and_read_back()
+        results = json_data["serial_results"]
+        self.fail_if(results[0]["status"] != "passed", "Wrong status in result")
+
+        end_result = json_data["end_result"]
+        self.fail_if(end_result["serial_numbers_passed"] != 1, "Serial numbers passed not correct")
+        self.fail_if(end_result["serial_numbers_not_run"] != 4,
+                     "Serial numbers not run not correct")
+        self.fail_if(end_result["passed_percentage"] != 20, "Passed percentage not correct")
+
+        self.log.debug("Update serial number result")
+        self._work_order_result.update_serial_number_result("SNR001", "failed")
+        json_data = self._export_and_read_back()
+        results = json_data["serial_results"]
+        self.fail_if(results[0]["status"] != "failed", "Wrong status in result")
+
+        end_result = json_data["end_result"]
+        self.fail_if(end_result["serial_numbers_failed"] != 1, "Serial numbers failed not correct")
+        self.fail_if(end_result["serial_numbers_not_run"] != 4,
+                     "Serial numbers not run not correct")
+        self.fail_if(end_result["passed_percentage"] != 0, "Passed percentage not correct")
+
+
+    def test_update_end_result(self):
+        self.log.debug("Update end result")
+        self._work_order_result.update_end_result(90)
+        json_data = self._export_and_read_back()
+        end_result = json_data["end_result"]
+        self.fail_if(end_result["status"] != "failed", "Wrong status in end result")
+        self.fail_if(end_result["duration"] != "00:01:30", "Wrong duration in end result")
 
 
 if __name__ == "__main__":
