@@ -12,7 +12,7 @@ from src.models.process_runner import ProcessRunner
 options = {
     "work_order": "WO_TEST",
     "process": "Process simulate sequential",
-    "serial_numbers": ["SNR001"],
+    "serial_numbers": ["SNR001", "SNR002"],
     "output_folder": "temp\\reports",
     "add_stdout_handler": True,
     "log_traceback": False

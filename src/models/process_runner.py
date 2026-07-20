@@ -119,15 +119,17 @@ class ProcessRunner:
                         break
                 proc_logger.debug(f"Run tasks for: {", ".join(serials)}")
                 timestamp = int(time.time())
-
-                batch = [{
-                    "serial_number": s,
-                    "logger": cls._create_logger(settings, s, timestamp)
+                batch = []
+                for s in serials:
+                    batch.append({
+                        "serial_number": s,
+                        "logger": cls._create_logger(settings, s, timestamp)
                                 if test_logger is None else test_logger,
-                    "result": SerialNumberResult(s, settings["work_order"], timestamp, process.name)
-                    }
-                    for s in serials
-                ]
+                        "result": SerialNumberResult(
+                            s, settings["work_order"], timestamp, process.name
+                        )
+                    })
+                    work_order_result.add_serial_number_result(s)
                 process.run(batch, cls._stop_event, settings.get("log_traceback", False))
                 # Export results
                 for serial in batch:
@@ -135,12 +137,16 @@ class ProcessRunner:
                         settings["output_folder"], serial["serial_number"], timestamp
                     )
                     serial["result"].export(f"{sn_base_filename}.json")
+                    work_order_result.update_serial_number_result(
+                        serial["serial_number"], serial["result"].get_end_status()
+                    )
                 if cls._stop_event.is_set():
                     proc_logger.info("Process is aborted")
                     break
             proc_logger.info("Process finished")
         except Exception:
             proc_logger.error(f"Exception when running process:\n{traceback.format_exc().strip()}")
+        work_order_result.update_end_result(int(time.time() - cls._start_time))
         work_order_result.export(f"{wo_base_filename}.json")
 
     ##########
