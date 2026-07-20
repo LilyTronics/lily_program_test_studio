@@ -47,10 +47,10 @@ class WorkOrderResult:
             self._data["end_result"]["serial_numbers_passed"] -
             self._data["end_result"]["serial_numbers_failed"]
         )
-        self._data["end_result"]["passed_percentage"] = (
+        self._data["end_result"]["passed_percentage"] = (round(
             100 * self._data["end_result"]["serial_numbers_passed"] /
-            self._data["end_result"]["total_serial_numbers"]
-        )
+            self._data["end_result"]["total_serial_numbers"], 1
+        ))
 
     ##########
     # Public #

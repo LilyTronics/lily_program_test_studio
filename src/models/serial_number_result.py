@@ -82,7 +82,7 @@ class SerialNumberResult:
         self._data["end_result"]["tasks_fail"] = tasks_fail
         self._data["end_result"]["tasks_not_run"] = tasks_not_run
         self._data["end_result"]["pass_percentage"] = (
-            100 * tasks_pass / self._data["end_result"]["total_tasks"]
+            round(100 * tasks_pass / self._data["end_result"]["total_tasks"], 1)
         )
 
     def add_general_measurement(self, param_name, limit_min, limit_max, actual_value, result):
