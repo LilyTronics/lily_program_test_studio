@@ -42,7 +42,7 @@ class SerialNumberResult:
             "limit_min": 0,
             "limit_max": 0,
             "actual_value": 0,
-            "result": "fail"
+            "result": "failed"
         }
 
     ###########

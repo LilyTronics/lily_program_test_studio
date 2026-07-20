@@ -89,7 +89,7 @@ class SerialNumberResultTest(TestSuite):
 
         self.log.debug("Update end result")
         duration = 210
-        end_result["status"] = "fail"
+        end_result["status"] = "failed"
         end_result["duration"] = TimeConverter.create_duration_time_string(duration)
         end_result["tasks_pass"] = 3
         end_result["tasks_fail"] = 1
@@ -144,7 +144,7 @@ class SerialNumberResultTest(TestSuite):
 
         self.log.debug("Update task result")
         duration = 90
-        task_result["status"] = "fail"
+        task_result["status"] = "failed"
         task_result["duration"] = TimeConverter.create_duration_time_string(duration)
         task_result["message"] = "Uploading frimware failed"
         self._serial_result.update_task_result(
