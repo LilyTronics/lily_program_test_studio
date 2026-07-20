@@ -103,8 +103,8 @@ class ProcessBase(ABC):
                 break
         end_result = "passed" if n_tasks_pass == len(self.tasks) else "failed"
         item["result"].update_end_result(
-                end_result, process_duration, n_tasks_pass, n_tasks_fail, n_tasks_not_run
-            )
+            end_result, process_duration, n_tasks_pass, n_tasks_fail, n_tasks_not_run
+        )
 
     ##########
     # Public #
