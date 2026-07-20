@@ -20,10 +20,10 @@ class SerialNumberResult:
                 "status": "not run",
                 "duration": "00:00:00",
                 "total_tasks": 0,
-                "tasks_pass": 0,
-                "tasks_fail": 0,
+                "tasks_passed": 0,
+                "tasks_failed": 0,
                 "tasks_not_run": 0,
-                "pass_percentage": 0
+                "passed_percentage": 0
             },
             "tasks": [],
             "measurements": []
@@ -74,15 +74,15 @@ class SerialNumberResult:
         self._data["end_result"]["total_tasks"] = total_tasks
         self._data["end_result"]["tasks_not_run"] = total_tasks
 
-    def update_end_result(self, status, duration, tasks_pass, tasks_fail, tasks_not_run):
+    def update_end_result(self, status, duration, tasks_passed, tasks_failed, tasks_not_run):
         duration = TimeConverter.create_duration_time_string(duration)
         self._data["end_result"]["status"] = status
         self._data["end_result"]["duration"] = duration
-        self._data["end_result"]["tasks_pass"] = tasks_pass
-        self._data["end_result"]["tasks_fail"] = tasks_fail
+        self._data["end_result"]["tasks_passed"] = tasks_passed
+        self._data["end_result"]["tasks_failed"] = tasks_failed
         self._data["end_result"]["tasks_not_run"] = tasks_not_run
-        self._data["end_result"]["pass_percentage"] = (
-            round(100 * tasks_pass / self._data["end_result"]["total_tasks"], 1)
+        self._data["end_result"]["passed_percentage"] = (
+            round(100 * tasks_passed / self._data["end_result"]["total_tasks"], 1)
         )
 
     def add_general_measurement(self, param_name, limit_min, limit_max, actual_value, result):

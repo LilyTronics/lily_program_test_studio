@@ -37,10 +37,10 @@ class SerialNumberResultTest(TestSuite):
             "status": "not run",
             "duration": "00:00:00",
             "total_tasks": 0,
-            "tasks_pass": 0,
-            "tasks_fail": 0,
+            "tasks_passed": 0,
+            "tasks_failed": 0,
             "tasks_not_run": 0,
-            "pass_percentage": 0,
+            "passed_percentage": 0,
         }
 
         self.log.debug("Initialize results")
@@ -72,10 +72,10 @@ class SerialNumberResultTest(TestSuite):
             "status": "in progress",
             "duration": "00:00:00",
             "total_tasks": 5,
-            "tasks_pass": 0,
-            "tasks_fail": 0,
+            "tasks_passed": 0,
+            "tasks_failed": 0,
             "tasks_not_run": 5,
-            "pass_percentage": 0,
+            "passed_percentage": 0,
         }
 
         self._serial_result.init_end_result(5)
@@ -91,13 +91,13 @@ class SerialNumberResultTest(TestSuite):
         duration = 210
         end_result["status"] = "failed"
         end_result["duration"] = TimeConverter.create_duration_time_string(duration)
-        end_result["tasks_pass"] = 3
-        end_result["tasks_fail"] = 1
+        end_result["tasks_passed"] = 3
+        end_result["tasks_failed"] = 1
         end_result["tasks_not_run"] = 1
-        end_result["pass_percentage"] = 100 * 3 / 5
+        end_result["passed_percentage"] = 100 * 3 / 5
         self._serial_result.update_end_result(
-            end_result["status"], duration, end_result["tasks_pass"],
-            end_result["tasks_fail"], end_result["tasks_not_run"]
+            end_result["status"], duration, end_result["tasks_passed"],
+            end_result["tasks_failed"], end_result["tasks_not_run"]
         )
         json_data = self._export_and_read_back()
         for key, value in end_result.items():
@@ -111,7 +111,7 @@ class SerialNumberResultTest(TestSuite):
             "limit_min": 4.5,
             "limit_max": 5.5,
             "actual_value": 5.1,
-            "result": "pass"
+            "result": "passed"
         }
         self.log.debug("Add general measurement")
         self._serial_result.add_general_measurement(
@@ -162,7 +162,7 @@ class SerialNumberResultTest(TestSuite):
             "limit_min": 30,
             "limit_max": 90,
             "actual_value": 70,
-            "result": "pass"
+            "result": "passed"
         }
         self._serial_result.add_task_measurement(
             index, measurement["param_name"], measurement["limit_min"], measurement["limit_max"],

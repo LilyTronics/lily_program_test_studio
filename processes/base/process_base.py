@@ -68,8 +68,8 @@ class ProcessBase(ABC):
         logger.info(f"Run process: {self.name}")
         logger.info(f"Run tasks for: {item["serial_number"]}")
         process_duration = 0
-        n_tasks_pass = 0
-        n_tasks_fail = 0
+        n_tasks_passed = 0
+        n_tasks_failed = 0
         abort = False
         n_tasks_not_run = len(self.tasks)
         item["result"].init_end_result(n_tasks_not_run)
@@ -82,11 +82,11 @@ class ProcessBase(ABC):
                 task.run(item, index)
                 logger.info("Task passed")
                 status = "passed"
-                n_tasks_pass += 1
+                n_tasks_passed += 1
             except Exception as e:
                 status = "failed"
                 message = str(e)
-                n_tasks_fail += 1
+                n_tasks_failed += 1
                 logger.error(f"Task failed: {message}")
                 if log_traceback:
                     logger.error(traceback.format_exc().strip())
@@ -97,13 +97,13 @@ class ProcessBase(ABC):
             item["result"].update_task_result(index, status, task_duration, message)
             n_tasks_not_run -= 1
             item["result"].update_end_result(
-                "in progress", process_duration, n_tasks_pass, n_tasks_fail, n_tasks_not_run
+                "in progress", process_duration, n_tasks_passed, n_tasks_failed, n_tasks_not_run
             )
             if stop_event.is_set() or abort:
                 break
-        end_result = "passed" if n_tasks_pass == len(self.tasks) else "failed"
+        end_result = "passed" if n_tasks_passed == len(self.tasks) else "failed"
         item["result"].update_end_result(
-            end_result, process_duration, n_tasks_pass, n_tasks_fail, n_tasks_not_run
+            end_result, process_duration, n_tasks_passed, n_tasks_failed, n_tasks_not_run
         )
 
     ##########
