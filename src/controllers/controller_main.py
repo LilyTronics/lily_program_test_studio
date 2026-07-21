@@ -82,6 +82,7 @@ class ControllerMain:
         self._process_state = 1
 
     def _run_on_process_end(self):
+        self._log.info("Process ended")
         self._view.enable_controls(True)
         self._process_state = 0
 

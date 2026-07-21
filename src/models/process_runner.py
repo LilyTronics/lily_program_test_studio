@@ -143,7 +143,7 @@ class ProcessRunner:
                 if cls._stop_event.is_set():
                     proc_logger.info("Process is aborted")
                     break
-            proc_logger.info("Process finished")
+            proc_logger.info("Process ended")
         except Exception:
             proc_logger.error(f"Exception when running process:\n{traceback.format_exc().strip()}")
         work_order_result.update_end_result(int(time.time() - cls._start_time))
