@@ -149,8 +149,8 @@ class ControllerMain:
             settings["output_folder"] = WorkOrder.get_output_folder()
             settings["start_batch_callback"] = self._start_batch_callback
             self._log.info(f"Run process: '{settings["process"]}'")
-            ProcessRunner.run_process(settings)
             self._run_on_process_start()
+            ProcessRunner.run_process(settings)
         except Exception as e:
             self._log.error(f"Error running process: {e}")
             ViewDialogs.show_message(self._view, f"Error running process: {e}",
