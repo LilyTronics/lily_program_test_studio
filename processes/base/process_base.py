@@ -78,19 +78,21 @@ class ProcessBase(ABC):
             task_start = time.time()
             status = "not run"
             message = ""
+            logger.info(f"Run task: {task.name}")
             try:
                 task.run(item, index)
                 logger.info("Task passed")
                 status = "passed"
                 n_tasks_passed += 1
+                logger.info(f"Task {task.name}: {status}")
             except Exception as e:
                 status = "failed"
-                message = str(e)
                 n_tasks_failed += 1
-                logger.error(f"Task failed: {message}")
+                message = str(e)
+                logger.error(f"Task {task.name}: {status}")
+                logger.error(f"Error: {message}")
                 if log_traceback:
                     logger.error(traceback.format_exc().strip())
-
                 abort = task.abort_process_on_fail
             task_duration = math.ceil(time.time() - task_start)
             process_duration += task_duration
