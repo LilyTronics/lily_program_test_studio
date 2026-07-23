@@ -149,6 +149,10 @@ class ControllerMain:
             settings["output_folder"] = WorkOrder.get_output_folder()
             settings["start_batch_callback"] = self._start_batch_callback
             self._log.info(f"Run process: '{settings["process"]}'")
+            process = ProcessesRegistry.get_process(settings["process"])
+            if process is None:
+                raise Exception(f"No process found for: '{settings["process"]}'")
+            self._view.init_process_tasks([t.name for t in process.tasks])
             self._run_on_process_start()
             ProcessRunner.run_process(settings)
         except Exception as e:

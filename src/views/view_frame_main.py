@@ -51,7 +51,7 @@ class ViewFrameMain(wx.Frame):
         self._cmb_process = wx.ComboBox(parent, style=wx.CB_READONLY, size=GuiSizes.WIDTH_LARGE)
         lbl_serials = wx.StaticText(parent, wx.ID_ANY, "Serial numbers:")
         self._lst_serials = ListAutosize(parent, wx.ID_ANY)
-        self._lst_serials.add_cols(["Serial number"], [0])
+        self._lst_serials.add_columns(["Serial number"], [0])
 
         grid = wx.GridBagSizer(*GuiSizes.GRID_SPACING)
         grid.Add(self._btn_load_wo, (0, 0), wx.DefaultSpan)
@@ -176,6 +176,13 @@ class ViewFrameMain(wx.Frame):
 
     def clear_process_log(self):
         self._proc_log.clear()
+
+    def init_process_tasks(self, task_names):
+        for col in reversed(range(1, self._lst_serials.GetColumnCount())):
+            self._lst_serials.delete_column(col)
+        task_names.append("End result")
+        self._lst_serials.add_columns(task_names, [0 for _ in task_names])
+
 
 if __name__ == "__main__":
 
