@@ -93,6 +93,15 @@ class ControllerMain:
                                           wx.OK | wx.CANCEL, wx.ICON_INFORMATION)
         return result == wx.ID_OK
 
+    def _serial_result_callback(self, serial_result):
+        for task in serial_result.get_tasks_results():
+            wx.CallAfter(
+                self._view.update_task_result,
+                serial_result.get_serial_number(),
+                task["name"], task["status"], task["message"],
+                serial_result.get_end_status()
+            )
+
     ##################
     # Event handlers #
     ##################
@@ -148,6 +157,7 @@ class ControllerMain:
         try:
             settings["output_folder"] = WorkOrder.get_output_folder()
             settings["start_batch_callback"] = self._start_batch_callback
+            settings["serial_result_callback"] = self._serial_result_callback
             self._log.info(f"Run process: '{settings["process"]}'")
             process = ProcessesRegistry.get_process(settings["process"])
             if process is None:

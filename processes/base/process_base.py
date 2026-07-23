@@ -78,6 +78,7 @@ class ProcessBase(ABC):
             task_start = time.time()
             status = "not run"
             message = ""
+            item["serial_result_callback"](item["result"])
             logger.info(f"Run task: {task.name}")
             try:
                 task.run(item, index)
@@ -101,12 +102,14 @@ class ProcessBase(ABC):
             item["result"].update_end_result(
                 "in progress", process_duration, n_tasks_passed, n_tasks_failed, n_tasks_not_run
             )
+            item["serial_result_callback"](item["result"])
             if stop_event.is_set() or abort:
                 break
         end_result = "passed" if n_tasks_passed == len(self.tasks) else "failed"
         item["result"].update_end_result(
             end_result, process_duration, n_tasks_passed, n_tasks_failed, n_tasks_not_run
         )
+        item["serial_result_callback"](item["result"])
 
     ##########
     # Public #

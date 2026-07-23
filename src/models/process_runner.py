@@ -32,6 +32,11 @@ class ProcessRunner:
     # Private #
     ###########
 
+    @staticmethod
+    def _dummy_callback(*args):
+        # Dummy callback in case the callback is not defined in the settings
+        pass
+
     @classmethod
     def _check_settings(cls, settings):
         if "work_order" not in settings or not settings["work_order"]:
@@ -90,6 +95,7 @@ class ProcessRunner:
     def _process_thread(cls, settings):
         cls._start_time = int(time.time())
         test_logger = settings.get("test_logger", None)
+        serial_result_callback = settings.get("serial_result_callback", cls._dummy_callback)
         try:
             proc_logger = cls._create_logger(settings) if test_logger is None else test_logger
         except Exception as e:
@@ -127,7 +133,8 @@ class ProcessRunner:
                                 if test_logger is None else test_logger,
                         "result": SerialNumberResult(
                             s, settings["work_order"], timestamp, process.name
-                        )
+                        ),
+                        "serial_result_callback": serial_result_callback
                     })
                     work_order_result.add_serial_number_result(s)
                 process.run(batch, cls._stop_event, settings.get("log_traceback", False))
@@ -140,6 +147,9 @@ class ProcessRunner:
                     work_order_result.update_serial_number_result(
                         serial["serial_number"], serial["result"].get_end_status()
                     )
+                    if serial["logger"] is not test_logger:
+                        serial["logger"].remove_handler(ConsoleRedirect.org_stdout)
+                        ConsoleRedirect.remove_logger(serial["logger"])
                 if cls._stop_event.is_set():
                     proc_logger.info("Process is aborted")
                     break

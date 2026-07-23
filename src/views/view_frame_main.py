@@ -18,6 +18,11 @@ class ViewFrameMain(wx.Frame):
     LED_COLOR_OFF = "#060"
     LED_COLOR_ON = "#0f0"
 
+    _STATUS_COLORS = {
+        "passed": "#0f0",
+        "failed": "#f66",
+    }
+
     # Minimum screen resolution: 1366×768 / 1280x720 (still used on older laptops, anno 2026)
     _MIN_WINDOW_SIZE = (1000, 700)
     _LED_SIZE = (24, 24)
@@ -182,6 +187,20 @@ class ViewFrameMain(wx.Frame):
             self._lst_serials.delete_column(col)
         task_names.append("End result")
         self._lst_serials.add_columns(task_names, [0 for _ in task_names])
+
+    def update_task_result(self, serial_number, task_name, task_status, message, end_status):
+        row = self._lst_serials.FindItem(-1, serial_number)
+        col = -1
+        for col in range(self._lst_serials.GetColumnCount()):
+            if self._lst_serials.GetColumn(col).GetText() == task_name:
+                break
+        if row != wx.NOT_FOUND and col >= 0:
+            self._lst_serials.SetItem(row, col, f"{task_status}: {message}".strip(": "))
+            col = self._lst_serials.GetColumnCount() - 1
+            self._lst_serials.SetItem(row, col, f"{end_status}")
+            self._lst_serials.autosize()
+            if end_status in self._STATUS_COLORS:
+                self._lst_serials.SetItemBackgroundColour(row, self._STATUS_COLORS[end_status])
 
 
 if __name__ == "__main__":

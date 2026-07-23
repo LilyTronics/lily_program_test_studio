@@ -106,6 +106,12 @@ class SerialNumberResult:
     def add_task_measurement(self, index, param_name, limit_min, limit_max, actual_value, result):
         self._add_measurement(index, param_name, limit_min, limit_max, actual_value, result)
 
+    def get_serial_number(self):
+        return self._data["serial_number"]
+
+    def get_tasks_results(self):
+        return self._data["tasks"].copy()
+
     def get_end_status(self):
         return self._data["end_result"]["status"]
 
