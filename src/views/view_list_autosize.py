@@ -16,23 +16,25 @@ class ListAutosize(wx.ListCtrl):
         self.SetMinSize((0, 0))
         self.SetInitialSize((0, 0))
 
-    def add_cols(self, col_names, min_col_widths):
-        self._min_col_widths = min_col_widths
+    def add_columns(self, col_names, min_col_widths):
+        self._min_col_widths.extend(min_col_widths)
         for i, name in enumerate(col_names):
-            self.InsertColumn(i, name, width=self._min_col_widths[i])
+            self.AppendColumn(name, width=self._min_col_widths[i])
         self.autosize()
+
+    def delete_column(self, col):
+        self.DeleteColumn(col)
+        self._min_col_widths.pop(col)
 
     def autosize(self):
         self.Freeze()
         for i, min_width in enumerate(self._min_col_widths):
-            widths = []
+            widths = [min_width]
             self.SetColumnWidth(i, wx.LIST_AUTOSIZE_USEHEADER)
             widths.append(self.GetColumnWidth(i))
             self.SetColumnWidth(i, wx.LIST_AUTOSIZE)
             widths.append(self.GetColumnWidth(i))
             self.SetColumnWidth(i, max(widths))
-            if max(widths) < min_width:
-                self.SetColumnWidth(i, min_width)
         self.Thaw()
 
 
@@ -43,7 +45,7 @@ if __name__ == "__main__":
     f = wx.Frame(None, size=(300, 200), title="List autosize test")
     lst = ListAutosize(f)
 
-    lst.add_cols(
+    lst.add_columns(
         ["col 1", "col with a long name", "column 2"],
         [50, 100, 80]
     )
