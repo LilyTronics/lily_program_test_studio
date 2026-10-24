@@ -9,13 +9,13 @@ from src.models.time_converter import TimeConverter
 
 class SerialNumberResult:
 
-    def __init__(self, serial_number, work_order, timestamp, process_name):
+    def __init__(self, serial_number, work_order, timestamp, process):
         timestamp = TimeConverter.get_time_string(timestamp)
         self._data = {
             "serial_number": serial_number,
             "work_order": work_order,
             "timestamp": timestamp,
-            "process_name": process_name,
+            "process": process,
             "end_result": {
                 "status": "not run",
                 "duration": "00:00:00",
@@ -115,6 +115,27 @@ class SerialNumberResult:
     def get_end_status(self):
         return self._data["end_result"]["status"]
 
+    def get_summary(self):
+        return {
+            "Serial number": self._data["serial_number"],
+            "Work order": self._data["work_order"],
+            "Timestamp": self._data["timestamp"],
+            "Process": self._data["process"]
+        }
+
+        # "serial_number": serial_number,
+        #     "work_order": work_order,
+        #     "timestamp": timestamp,
+        #     "process_name": process_name,
+        #     "end_result": {
+        #         "status": "not run",
+        #         "duration": "00:00:00",
+        #         "total_tasks": 0,
+        #         "tasks_passed": 0,
+        #         "tasks_failed": 0,
+        #         "tasks_not_run": 0,
+        #         "passed_percentage": 0
+        #     },
 
 if __name__ == "__main__":
 

@@ -79,6 +79,32 @@ class WorkOrderResult:
             matches[0]["status"] = status
         self._update_end_result()
 
+    def get_work_order(self):
+        return self._data["work_order"]
+
+    def get_summary(self):
+        return {
+            "Work order": self._data["work_order"],
+            "Timestamp": self._data["timestamp"],
+            "Process": self._data["process"]
+        }
+
+        # {
+        #     "work_order": work_order,
+        #     "timestamp": TimeConverter.get_time_string(timestamp),
+        #     "process": process,
+        #     "end_result": {
+        #         "total_serial_numbers": total_serial_numbers,
+        #         "serial_numbers_passed": 0,
+        #         "serial_numbers_failed": 0,
+        #         "serial_numbers_not_run": total_serial_numbers,
+        #         "passed_percentage": 0,
+        #         "status": "in progress",
+        #         "duration": "00:00:00"
+        #     },
+        #     "serial_results": []
+        # }
+
 
 if __name__ == "__main__":
 
